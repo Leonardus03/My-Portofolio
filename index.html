@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leonardus Cakang Nita — Portfolio</title>
+    <style>
+      /* =============================
+       RESET & BASE
+    ============================= */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #060d1f;
+        color: #fff;
+        font-family: "Segoe UI", sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+        cursor: none; /* sembunyikan cursor default */
+      }
+
+      /* =============================
+       CANVAS BACKGROUND (PARTIKEL)
+    ============================= */
+      canvas#bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* =============================
+       CUSTOM CURSOR
+    ============================= */
+      .cursor {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(0, 255, 200, 0.6);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        transition: transform 0.1s;
+        mix-blend-mode: screen;
+      }
+      .cursor-dot {
+        width: 5px;
+        height: 5px;
+        background: #00ffc8;
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      /* =============================
+       WRAPPER (di atas canvas)
+    ============================= */
+      .wrap {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* =============================
+       NAVBAR
+    ============================= */
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.2rem 2rem;
+        border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+        backdrop-filter: blur(10px);
+        background: rgba(6, 13, 31, 0.7);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #00ffc8;
+        letter-spacing: 2px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+      }
+      .nav-links a {
+        color: rgba(255, 255, 255, 0.6);
+        text-decoration: none;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+      .nav-links a:hover {
+        color: #00ffc8;
+      }
+
+      /* =============================
+       HERO SECTION
+    ============================= */
+      .hero {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        text-align: center;
+        flex-direction: column;
+      }
+
+      /* Avatar */
+      .avatar-wrap {
+        position: relative;
+        width: 160px;
+        height: 160px;
+        margin: 0 auto 2rem;
+      }
+      .avatar-ring {
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        border: 2px solid rgba(0, 255, 200, 0.3);
+        animation: spin 8s linear infinite;
+      }
+      .avatar-ring2 {
+        position: absolute;
+        inset: -16px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 180, 255, 0.2);
+        animation: spin 12s linear infinite reverse;
+      }
+      .avatar-img {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        border: 3px solid rgba(0, 255, 200, 0.4);
+        background: linear-gradient(135deg, #0d2b45, #1a4a6e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        overflow: hidden;
+      }
+
+      /* Ganti emoji dengan foto asli:
+       <img src="foto-kamu.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%"> */
+
+      .avatar-glow {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 40px rgba(0, 255, 200, 0.2);
+        animation: pulse 3s ease-in-out infinite;
+      }
+
+      /* Badge */
+      .badge {
+        display: inline-block;
+        background: rgba(0, 255, 200, 0.1);
+        border: 1px solid rgba(0, 255, 200, 0.3);
+        color: #00ffc8;
+        font-size: 0.75rem;
+        letter-spacing: 3px;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        margin-bottom: 1rem;
+        animation: fadeUp 0.8s ease both;
+      }
+
+      /* Judul utama */
+      .hero h1 {
+        font-size: clamp(2rem, 6vw, 4rem);
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 1rem;
+        animation: fadeUp 0.8s 0.2s ease both;
+      }
+      .hero h1 span {
+        background: linear-gradient(90deg, #00ffc8, #00b4ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero p {
+        color: rgba(255, 255, 255, 0.6);
+        max-width: 520px;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.8s 0.4s ease both;
+      }
+
+      /* Tombol */
+      .btn-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeUp 0.8s 0.6s ease both;
+      }
+      .btn {
+        padding: 0.75rem 2rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        border: none;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #00ffc8, #00b4ff);
+        color: #060d1f;
+        font-weight: 700;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 255, 200, 0.3);
+      }
+      .btn-outline {
+        background: transparent;
+        color: #00ffc8;
+        border: 1px solid rgba(0, 255, 200, 0.4);
+      }
+      .btn-outline:hover {
+        background: rgba(0, 255, 200, 0.1);
+        transform: translateY(-2px);
+      }
+
+      /* =============================
+       ANIMASI
+    ============================= */
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* =============================
+       STATISTIK
+    ============================= */
+      .stats {
+        display: flex;
+        gap: 3rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 1.5rem 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .stat {
+        text-align: center;
+      }
+      .stat-num {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #00ffc8;
+      }
+      .stat-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 1px;
+        margin-top: 0.2rem;
+      }
+
+      /* =============================
+       SECTION UMUM
+    ============================= */
+      .section {
+        padding: 4rem 2rem;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .section-title {
+        font-size: 0.75rem;
+        letter-spacing: 3px;
+        color: #00ffc8;
+        margin-bottom: 0.5rem;
+      }
+      .section-h2 {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        font-weight: 700;
+        margin-bottom: 2rem;
+      }
+
+      /* =============================
+       SKILLS
+    ============================= */
+      .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 1rem;
+        margin-bottom: 3rem;
+      }
+      .skill-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .skill-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 200, 0.05),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .skill-card:hover {
+        border-color: rgba(0, 255, 200, 0.3);
+        transform: translateY(-4px);
+      }
+      .skill-card:hover::before {
+        opacity: 1;
+      }
+      .skill-icon {
+        margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: center;
+      }
+      .skill-icon svg {
+        width: 28px;
+        height: 28px;
+        stroke: #00ffc8;
+      }
+      .skill-name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+      .skill-level {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .skill-bar {
+        height: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin-top: 0.5rem;
+        overflow: hidden;
+      }
+      .skill-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #00ffc8, #00b4ff);
+        border-radius: 2px;
+        width: 0;
+        transition: width 1s ease;
+      }
+
+      /* =============================
+       PROJECTS
+    ============================= */
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+      }
+      .project-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .project-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #00ffc8, #00b4ff);
+        transform: scaleX(0);
+        transition: transform 0.3s;
+      }
+      .project-card:hover {
+        border-color: rgba(0, 255, 200, 0.2);
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      .project-card:hover::after {
+        transform: scaleX(1);
+      }
+      .project-emoji {
+        margin-bottom: 1rem;
+      }
+      .project-emoji svg {
+        width: 32px;
+        height: 32px;
+        stroke: #00ffc8;
+      }
+      .project-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .project-desc {
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.5);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+      }
+      .project-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        background: rgba(0, 255, 200, 0.08);
+        color: #00ffc8;
+        font-size: 0.7rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 20px;
+        border: 1px solid rgba(0, 255, 200, 0.2);
+      }
+
+      /* =============================
+       CONTACT
+    ============================= */
+      .contact-box {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        text-align: center;
+      }
+      .contact-box h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .contact-box p {
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 2rem;
+      }
+      .contact-links {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .contact-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.8);
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.85rem;
+        text-decoration: none;
+      }
+      .contact-link svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+      }
+      .contact-link:hover {
+        background: rgba(0, 255, 200, 0.1);
+        border-color: rgba(0, 255, 200, 0.3);
+        color: #00ffc8;
+        transform: translateY(-2px);
+      }
+
+      /* =============================
+       FOOTER
+    ============================= */
+      footer {
+        text-align: center;
+        padding: 2rem;
+        color: rgba(255, 255, 255, 0.2);
+        font-size: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========== CANVAS PARTIKEL ========== -->
+    <canvas id="bg"></canvas>
+
+    <!-- ========== CUSTOM CURSOR ========== -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- ========== KONTEN UTAMA ========== -->
+    <div class="wrap">
+      <!-- NAVBAR -->
+      <nav>
+        <div class="logo">LC.DEV</div>
+        <div class="nav-links">
+          <a onclick="goTo('#about')">About</a>
+          <a onclick="goTo('#skills')">Skills</a>
+          <a onclick="goTo('#projects')">Projects</a>
+          <a onclick="goTo('#contact')">Contact</a>
+        </div>
+      </nav>
+
+      <!-- HERO -->
+      <section class="hero" id="about">
+        <div class="badge">HALO, NAMA SAYA LEONARDUS CAKANG NITA</div>
+
+        <div class="avatar-wrap">
+          <div class="avatar-ring"></div>
+          <div class="avatar-ring2"></div>
+          <div class="avatar-glow"></div>
+          <div class="avatar-img">
+            <div class="avatar-img">
+              <img
+                src="ping.jpg"
+                style="width: 100%; height: 100%; object-fit: cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        <h1>Mobile &amp; Web<br /><span>Developer</span></h1>
+        <p>
+          Saya fokus membangun aplikasi yang solutif, bersih, dan berkinerja
+          tinggi. Senang mengeksplorasi teknologi baru untuk menciptakan
+          pengalaman digital yang interaktif.
+        </p>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="goTo('#contact')">
+            Kenali Saya Lebih Dalam
+          </button>
+          <button class="btn btn-outline" onclick="goTo('#projects')">
+            Lihat Proyek
+          </button>
+        </div>
+      </section>
+
+      <!-- STATISTIK -->
+      <div class="stats" id="statsSection">
+        <div class="stat">
+          <div class="stat-num" id="s1">0</div>
+          <div class="stat-label">PROYEK SELESAI</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="s2">0</div>
+          <div class="stat-label">KLIEN PUAS</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="s3">0</div>
+          <div class="stat-label">TAHUN PENGALAMAN</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="s4">0</div>
+          <div class="stat-label">TEKNOLOGI DIKUASAI</div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <section class="section" id="skills">
+        <div class="section-title">KEAHLIAN</div>
+        <div class="section-h2">Tech Stack Saya</div>
+        <div class="skills-grid" id="skillsGrid"></div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="section" id="projects">
+        <div class="section-title">PORTOFOLIO</div>
+        <div class="section-h2">Proyek Unggulan</div>
+        <div class="projects-grid" id="projectsGrid"></div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="section" id="contact">
+        <div class="contact-box">
+          <h3>Mari Berkolaborasi</h3>
+          <p>
+            Punya ide proyek? Saya siap membantu mewujudkannya menjadi kenyataan
+            digital.
+          </p>
+          <div class="contact-links">
+            <!-- Ganti href="#" dengan link asli kamu -->
+            <a
+              class="contact-link"
+              href="leoncakang11@gmail.com"
+              target="_blank"
+              ><i data-lucide="mail"></i> Email Saya</a
+            >
+            <a
+              class="contact-link"
+              href="https://www.linkedin.com/in/leon-cakang-73b14b331/?skipRedirect=true"
+              target="_blank"
+              ><i data-lucide="linkedin"></i> LinkedIn</a
+            >
+            <a
+              class="contact-link"
+              href="https://github.com/Leonardus03"
+              target="_blank"
+              ><i data-lucide="github"></i> GitHub</a
+            >
+            <a
+              class="contact-link"
+              href="https://wa.me/082145678087"
+              target="_blank"
+              ><i data-lucide="message-circle"></i> WhatsApp</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        © 2026 Leonardus Cakang Nita — Mobile & Xamp; Web Developer
+      </footer>
+    </div>
+    <!-- end .wrap -->
+
+    <!-- ========== ICON LIBRARY (line icons, ganti emoji) ========== -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+      // ========================
+      // 1. PARTIKEL BACKGROUND
+      // ========================
+      const canvas = document.getElementById("bg");
+      const ctx = canvas.getContext("2d");
+      let W,
+        H,
+        particles = [];
+      let mouse = { x: 0, y: 0 };
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * W;
+          this.y = Math.random() * H;
+          this.z = Math.random() * 2 + 0.5; // kedalaman (efek 4D)
+          this.vx = (Math.random() - 0.5) * 0.3;
+          this.vy = (Math.random() - 0.5) * 0.3;
+          this.r = Math.random() * 1.5 + 0.5;
+          this.alpha = Math.random() * 0.5 + 0.1;
+          this.color = Math.random() > 0.5 ? "0,255,200" : "0,180,255";
+        }
+        update() {
+          // Partikel menjauh dari mouse
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            this.vx -= (dx / dist) * 0.02;
+            this.vy -= (dy / dist) * 0.02;
+          }
+          this.x += this.vx * this.z;
+          this.y += this.vy * this.z;
+          if (this.x < 0 || this.x > W || this.y < 0 || this.y > H)
+            this.reset();
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r * this.z, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+          ctx.fill();
+        }
+      }
+
+      // Buat 120 partikel
+      for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+      function drawConnections() {
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 100) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(0,255,200,${0.08 * (1 - d / 100)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animate() {
+        ctx.fillStyle = "rgba(6,13,31,0.15)";
+        ctx.fillRect(0, 0, W, H);
+        drawConnections();
+        particles.forEach((p) => {
+          p.update();
+          p.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // ========================
+      // 2. CUSTOM CURSOR
+      // ========================
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        document.getElementById("cursor").style.left = e.clientX - 8 + "px";
+        document.getElementById("cursor").style.top = e.clientY - 8 + "px";
+        document.getElementById("cursorDot").style.left =
+          e.clientX - 2.5 + "px";
+        document.getElementById("cursorDot").style.top = e.clientY - 2.5 + "px";
+      });
+
+      // ========================
+      // 3. SMOOTH SCROLL
+      // ========================
+      function goTo(id) {
+        document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
+      }
+
+      // ========================
+      // 4. COUNTER ANIMASI
+      // ========================
+      function countUp(el, target, suffix = "") {
+        let n = 0;
+        const step = Math.ceil(target / 40);
+        const timer = setInterval(() => {
+          n = Math.min(n + step, target);
+          el.textContent = n + suffix;
+          if (n >= target) clearInterval(timer);
+        }, 40);
+      }
+
+      // Trigger counter saat stats terlihat
+      const statsObs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            countUp(document.getElementById("s1"), 32, "+");
+            countUp(document.getElementById("s2"), 18, "+");
+            countUp(document.getElementById("s3"), 4, "+");
+            countUp(document.getElementById("s4"), 12, "+");
+            statsObs.disconnect();
+          }
+        },
+        { threshold: 0.3 },
+      );
+      statsObs.observe(document.getElementById("statsSection"));
+
+      // ========================
+      // 5. DATA SKILLS
+      // ========================
+      // Ubah data di sini sesuai keahlian kamu!
+      // "icon" pakai nama ikon dari lucide.dev/icons
+      const skills = [
+        { icon: "smartphone", name: "Android", level: "Expert", pct: 90 },
+        { icon: "globe", name: "Web Dev", level: "Advanced", pct: 85 },
+        { icon: "zap", name: "Kotlin", level: "Expert", pct: 92 },
+        { icon: "palette", name: "UI/UX", level: "Advanced", pct: 80 },
+        { icon: "database", name: "Room DB", level: "Advanced", pct: 85 },
+        { icon: "flame", name: "Firebase", level: "Intermediate", pct: 70 },
+        { icon: "terminal", name: "Python", level: "Intermediate", pct: 68 },
+        { icon: "settings", name: "REST API", level: "Advanced", pct: 88 },
+      ];
+
+      const skillsGrid = document.getElementById("skillsGrid");
+      skills.forEach((s, i) => {
+        const card = document.createElement("div");
+        card.className = "skill-card";
+        card.innerHTML = `
+      <div class="skill-icon"><i data-lucide="${s.icon}"></i></div>
+      <div class="skill-name">${s.name}</div>
+      <div class="skill-level">${s.level}</div>
+      <div class="skill-bar">
+        <div class="skill-fill" id="sf${i}"></div>
+      </div>
+    `;
+        skillsGrid.appendChild(card);
+      });
+
+      // Animasi skill bar saat terlihat
+      const skillObs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            skills.forEach((s, i) => {
+              setTimeout(() => {
+                const el = document.getElementById("sf" + i);
+                if (el) el.style.width = s.pct + "%";
+              }, i * 100);
+            });
+            skillObs.disconnect();
+          }
+        },
+        { threshold: 0.3 },
+      );
+      skillObs.observe(skillsGrid);
+
+      // ========================
+      // 6. DATA PROJECTS
+      // ========================
+      // Ubah data di sini sesuai proyek kamu!
+      // "icon" pakai nama ikon dari lucide.dev/icons
+      const projects = [
+        {
+          icon: "mail",
+          title: "E-Surat",
+          desc: "Sistem manajemen surat digital dengan fitur QR Code, notifikasi real-time, dan export PDF.",
+          tags: ["Kotlin", "Room DB", "Android"],
+          link: "#",
+        },
+        {
+          icon: "shopping-cart",
+          title: "E-Commerce App",
+          desc: "Aplikasi belanja online dengan fitur cart, payment gateway, dan tracking pesanan.",
+          tags: ["Android", "Firebase", "REST API"],
+          link: "#",
+        },
+        {
+          icon: "map",
+          title: "Travel Guide",
+          desc: "Aplikasi panduan wisata dengan maps terintegrasi dan ulasan pengguna.",
+          tags: ["Kotlin", "Maps SDK", "SQLite"],
+          link: "#",
+        },
+        {
+          icon: "activity",
+          title: "Fitness Tracker",
+          desc: "Aplikasi pelacak kebugaran dengan statistik harian dan notifikasi pengingat.",
+          tags: ["Android", "Charts", "Room"],
+          link: "#",
+        },
+        {
+          icon: "globe",
+          title: "Portfolio Web",
+          desc: "Website portofolio interaktif dengan animasi partikel 4D dan desain modern.",
+          tags: ["HTML", "CSS", "JavaScript"],
+          link: "#",
+        },
+        {
+          icon: "bar-chart-2",
+          title: "Dashboard Admin",
+          desc: "Panel admin untuk monitoring data bisnis dengan grafik real-time.",
+          tags: ["Web", "Chart.js", "REST API"],
+          link: "#",
+        },
+      ];
+
+      const projectsGrid = document.getElementById("projectsGrid");
+      projects.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "project-card";
+        card.innerHTML = `
+      <div class="project-emoji"><i data-lucide="${p.icon}"></i></div>
+      <div class="project-title">${p.title}</div>
+      <div class="project-desc">${p.desc}</div>
+      <div class="project-tags">
+        ${p.tags.map((t) => `<span class="tag">${t}</span>`).join("")}
+      </div>
+    `;
+        card.onclick = () => {
+          if (p.link !== "#") window.open(p.link, "_blank");
+        };
+        projectsGrid.appendChild(card);
+      });
+
+      // ========================
+      // 7. RENDER SEMUA IKON
+      // ========================
+      // Panggil di akhir, setelah semua elemen data-lucide dibuat
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
